@@ -69,8 +69,7 @@ button{cursor:pointer}
 .tile span{color:#ddd;font-size:15px}
 .tile em{font-style:normal;font-weight:700;color:#fff}
 .sec.c3 .tile{height:230px}.sec.c3 .tile b{font-size:42px}
-.tile b{display:flex;align-items:flex-start;height:2.05em;overflow:hidden}
-.wc b{height:2.05em;overflow:hidden}
+
 .sec.c2{margin-top:44px}.sec.c2 h2{font-size:28px}
 /* Meine Auswahl: Merkzettel mit aufgefächerten Covern + Fortschritt */
 .wl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
@@ -271,8 +270,9 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)};
 const fmt=n=>Number(n).toLocaleString('de-DE');
-const KIND={film:'Film',animation:'Animierter Film',serie:'Serie',anime:'Anime',doku:'Doku'};
-const KINDS={film:'Filme',animation:'Animierte Filme',serie:'Serien',anime:'Animes',doku:'Dokus'};
+const KIND={film:'Film',animation:'Animationsfilm',serie:'Serie',anime:'Anime',doku:'Doku'};
+const NOUN={film:'Filme',animation:'Animationsfilme',serie:'Serien',anime:'Animes',doku:'Dokus'};
+const KINDS={film:'Filme',animation:'Animation',serie:'Serien',anime:'Animes',doku:'Dokus'};
 const POOLS={
   m:{file:'m',spr:'s',glob:'POOLC',info:()=>window.INFO0},
   v:{file:'v',spr:'t',glob:'POOLV',info:()=>window.INFOV},
@@ -350,7 +350,7 @@ const BG={film:'s00',animation:'bg-animation',serie:'t00',anime:'a00',doku:'d00'
 function home(){
   st.screen='home';$('#home').style.display='block';$('#list').style.display='none';
   const c=k=>({c2:st.items.filter(i=>i.kind===k&&i.status==='missing'),c3:st.items.filter(i=>i.kind===k&&i.status==='owned')});
-  const unit=(k,arr)=>{if(k==='serie'||k==='anime'){const s=new Set(arr.filter(i=>i.tvId).map(i=>i.tvId)).size;const nonTv=arr.filter(i=>!i.tvId).length;return `<em>${fmt(s+nonTv)}</em> ${KINDS[k]}${arr.some(i=>i.season)?` · ${fmt(arr.filter(i=>i.season).length)} Staffeln`:''}`}return `<em>${fmt(arr.length)}</em> ${KINDS[k]}`};
+  const unit=(k,arr)=>{if(k==='serie'||k==='anime'){const s=new Set(arr.filter(i=>i.tvId).map(i=>i.tvId)).size;const nonTv=arr.filter(i=>!i.tvId).length;return `<em>${fmt(s+nonTv)}</em> ${NOUN[k]}${arr.some(i=>i.season)?` · ${fmt(arr.filter(i=>i.season).length)} Staffeln`:''}`}return `<em>${fmt(arr.length)}</em> ${NOUN[k]}`};
   const tile=(k,act,html)=>`<button class="tile" data-act="${act}" data-k="${k}" style="background-image:url(daten/${BG[k]}.jpg)"><b>${KINDS[k]}</b><span>${html}</span></button>`;
   $('#t1').innerHTML=Object.keys(KINDS).map(k=>{const n=refsOf(k).length;const left=Math.max(0,n-getPos(k));return `<div><button class="kk" data-act="swipe" data-k="${k}"><b>${KINDS[k]}</b></button><div class="kcap">${n?`<em>${fmt(left)}</em> unsortiert von ${fmt(n)}`:'Liste fehlt'}</div></div>`}).join('');
   $('#t2').innerHTML=Object.keys(KINDS).map(k=>{const a=c(k).c2;const seen=a.filter(i=>i.seen).length;
@@ -406,7 +406,7 @@ function renderFolders(l,g){
   g.innerHTML=names.map(gn=>{const arr=map[gn];const cov=(GC[st.kind]||{})[gn]||(GC.any||{})[gn];
     const pics=cov?'':arr.slice(0,6).map(it=>`<div class="gp">${poster(it)}</div>`).join('');
     const seen=arr.filter(i=>i.seen).length;
-    return `<button class="gtile${cov?' cov':''}" data-a="gopen" data-g="${esc(gn)}"${cov?` style="background-image:url('daten/genre/${esc(cov)}')"`:''}><div class="gm">${pics}</div><b>${esc(gn)}</b><span><em>${fmt(arr.length)}</em> ${KINDS[st.kind]} · <span style="color:var(--ok)">${fmt(seen)} gesehen</span></span></button>`}).join('');
+    return `<button class="gtile${cov?' cov':''}" data-a="gopen" data-g="${esc(gn)}"${cov?` style="background-image:url('daten/genre/${esc(cov)}')"`:''}><div class="gm">${pics}</div><b>${esc(gn)}</b><span><em>${fmt(arr.length)}</em> ${NOUN[st.kind]} · <span style="color:var(--ok)">${fmt(seen)} gesehen</span></span></button>`}).join('');
   fillImgs(g);
 }
 function render(){
@@ -536,7 +536,7 @@ async function swRender(){
   $('#swAdded').textContent=`${fmt(st.items.filter(i=>i.kind===k&&!i.season||i.kind===k&&i.season===1).length)} behalten`;
   $('#swBar').style.width=(n?sw.pos/n*100:0)+'%';
   const f=await entry(sw.pos);
-  if(!f){$('#stage').innerHTML=`<div class="done"><b style="font-size:22px;display:block">Alle ${KINDS[k]} sortiert!</b><span style="color:var(--mute)">Weiter geht's in „Meine Auswahl“.</span></div>`;$('#swInfo').innerHTML='';return}
+  if(!f){$('#stage').innerHTML=`<div class="done"><b style="font-size:22px;display:block">Alle ${NOUN[k]} sortiert!</b><span style="color:var(--mute)">Weiter geht's in „Meine Auswahl“.</span></div>`;$('#swInfo').innerHTML='';return}
   const nx=await nextFree(sw.pos+1),g=await entry(nx);
   $('#stage').innerHTML=(g?card(g,nx,true):'')+card(f,sw.pos,false);
   const ex=f.s?`${f.s} ${f.s===1?'Staffel':'Staffeln'}`:'';
